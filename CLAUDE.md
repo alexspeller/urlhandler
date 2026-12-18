@@ -5,14 +5,6 @@ A macOS default-browser **router**: a resident background agent that receives ev
 profile based on **JavaScript rules**. Ambiguous links show a small keyboard-driven chooser.
 Replaces loshadki **OpenIn**. Pure Swift + SwiftPM; no Xcode required.
 
-> This is a Swift/macOS project — the Ruby/JS/bundler/`httpx` guidance in the global CLAUDE.md does not apply here.
-
-## Repository policy
-This is a **personal repo**: Alex (working with Claude) is its only maintainer — no other contributors,
-no reviewers. The policy is to **always keep it pushed to `main`** so it stays backed up: commit each
-finished change straight to `main` and `git push` it. No feature branches or PRs. This overrides the
-global "branch first / commit only when asked" defaults for this repository.
-
 ## Environment
 - macOS 26, Swift 6.2 toolchain, **Command Line Tools only (no Xcode.app)**.
 - The app is **ad-hoc signed** (`codesign -s -`) — sufficient to be the default browser, receive
@@ -102,9 +94,8 @@ menu bar + `agent.log`). **When changing default behavior, update the live files
   back into the user's window dismissed it — ~17% of choosers ended with nothing opened, many re-clicked.
   Now it's ordered front **without** key/activation (held: rows dimmed, keys go to the user's app, clicks
   elsewhere can't dismiss it) and goes live after `InteractionGrace` — min 0.5 s, then keyboard counter
-  (`CGEventSource.secondsSinceLastEventType`, no TCC grant) ≥ 1 s idle (per-key on this Mac; csec once
-  measured 0.5 s steps and waits 1.5 s — a stepped counter could let it go live mid-sentence, which the
-  stray-key re-hold below catches), and 1 s since the last click
+  (`CGEventSource.secondsSinceLastEventType`, no TCC grant) ≥ 1 s idle (the counter can advance in steps, so the stray-key check below
+  catches premature activation), and 1 s since the last click
   in another app (a global mouse monitor — needs no TCC grant; global *key* monitors do, so keys use the
   counter). **Clicks on the chooser (rows, close button) do nothing for 1 s after it appears or is held
   again** — in-flight clicks land on whatever it appeared over; after that a click engages it at once.
